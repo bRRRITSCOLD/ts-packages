@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { format } from 'date-fns'
 import { useState } from 'react'
 import { expect, fn, screen, waitFor } from 'storybook/test'
 
@@ -162,8 +163,11 @@ export const Controlled: Story = {
 		await expect(trigger).toHaveTextContent('Pick a date')
 		await userEvent.click(trigger)
 		const popup = await openPopup()
-		await userEvent.click(day(popup, '2026-11-03'))
+		// With nothing picked, the popup opens on the current month, whichever that is.
+		const today = new Date()
+		const third = new Date(today.getFullYear(), today.getMonth(), 3)
+		await userEvent.click(day(popup, format(third, 'yyyy-MM-dd')))
 		await waitFor(() => expect(popup).not.toBeInTheDocument())
-		await expect(trigger).toHaveTextContent('November 3rd, 2026')
+		await expect(trigger).toHaveTextContent(format(third, 'PPP'))
 	},
 }
